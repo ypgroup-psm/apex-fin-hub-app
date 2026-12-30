@@ -107,8 +107,9 @@ a{color:inherit}a:hover{color:inherit}
 @media(max-width:900px){.app .nav{padding:0 12px;flex:none}.side .foot.txt{display:flex!important;flex-direction:row;flex-wrap:wrap}.glass{padding:18px}.app h1{font-size:26px}}
 @media(prefers-reduced-motion:no-preference){.gate .glass{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 
-.money{flex-wrap:wrap;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line)}.money>:first-child{flex:1 1 170px}.money>:last-child{margin-left:auto;white-space:nowrap}.money small{display:block;font-size:13px}.money:nth-of-type(4){border-bottom:0}
+.money{flex-wrap:wrap;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line)}.money>:first-child{flex:1 1 170px}.money>:last-child{margin-left:auto;white-space:nowrap}.money small{display:block;font-size:13px}.money:nth-of-type(4){border-bottom:0}.money.money.last{border-bottom:0}
 .banks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,262px),1fr));align-items:start}
 .bank{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:14px;padding:16px}.bank h3{margin:0;font-size:17px}.bank>.between:first-child{border-bottom:1px solid var(--line);padding-bottom:10px}
 .t .who th,.t .who td{background:var(--on);font-size:16px;font-weight:700}.who th span{margin-left:10px;font-size:13px;font-weight:500}
 .pile{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.facts{display:grid;gap:14px 16px;grid-template-columns:repeat(auto-fit,minmax(min(46%,190px),1fr))}

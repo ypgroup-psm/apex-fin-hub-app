@@ -106,13 +106,13 @@ async function derive(password, salt) {
 async function newKey(password) { const salt = newSalt(); return { salt, key: await derive(password, salt) }; }
 
 /* ---------- state ---------- */
-const start = { page: 'home', yr: null, q: '', f: 'all', drill: null, n: 50, ins: true, fam: '', rep: true, rg: null, tab: '', edit: null, people: null, msg: '', err: '' };
+const start = { page: 'home', yr: null, q: '', f: 'all', drill: null, n: 50, ins: true, fam: '', rep: true, rg: null, pol: null, tab: '', edit: null, people: null, msg: '', err: '' };
 let S = { ...start }, me = null, H = null, view = { name: 'loading' }, busy = false;
 let dark = store.get('dark') === null ? matchMedia('(prefers-color-scheme: dark)').matches : store.get('dark') === '1';
 let shut = store.get('shut') === '1';
 
 const set = more => { S = { ...S, ...more }; render(); };
-const go = (page, more) => { set({ page, n: 50, q: '', f: 'all', drill: null, rg: null, edit: null, msg: '', err: '', ...more }); scrollTo(0, 0); root.querySelector('h1')?.focus(); };
+const go = (page, more) => { set({ page, n: 50, q: '', f: 'all', drill: null, rg: null, pol: null, edit: null, msg: '', err: '', ...more }); scrollTo(0, 0); root.querySelector('h1')?.focus(); };
 const show = (name, more) => { view = { name, ...more }; render(); root.querySelector('input,button')?.focus(); };
 
 function leave(msg) {
@@ -198,7 +198,7 @@ function slots() {
 const lastMonth = y => Number(H.years.find(o => o.y === y).last.slice(5, 7)) - 1;
 const endOf = y => H.pos[y + '-' + lastMonth(y)];
 const cardsOnly = y => !!H.years.find(o => o.y === y)?.cardsOnly;
-const pickYear = yr => set({ yr, n: 50, drill: null, rg: null, f: S.f === 'in' && cardsOnly(yr) ? 'all' : S.f });
+const pickYear = yr => set({ yr, n: 50, drill: null, rg: null, pol: null, f: S.f === 'in' && cardsOnly(yr) ? 'all' : S.f });
 /** Months, from 0, whose card statement looks missing. */
 const gaps = y => (H.years.find(o => o.y === y).missing || []).flatMap(o => o.months.map(m => m - 1));
 
@@ -380,13 +380,17 @@ function insurance(c) {
 <section class="glass stack" style="gap:14px"><h2>Bought and sold, ${c.only && c.full || c.period}</h2>${rows.length ? `<div class="scroll"><table class="t" style="min-width:520px"><thead><tr><th>Type</th><th class="r">You put in</th><th class="r">You took out</th><th class="r">Net</th></tr></thead><tbody>${rows.map(([n, o]) => line(n, o, 500)).join('')}${line('Total', { put, got }, 700)}</tbody></table></div>` : `<p class="soft">${c.only ? 'Investments weren’t recorded in this year’s card files.' : 'Nothing bought or sold.'}</p>`}</section>
 <section class="glass stack" style="gap:14px"><h2>Unit-linked policies in force</h2>${policyTable(ul, c, true)}</section>`;
   }
-  const paid = premiumsIn(), prem = sum(paid, p => p.amt), nodate = H.premiums.filter(p => !p.y), loose = paid.filter(p => !p.known);
-  const list = H.policies.filter(p => !S.fam || p.who === S.fam), live = list.filter(p => p.inForce), ended = list.filter(p => !p.inForce), force = live.filter(p => p.counted);
+  if (S.pol !== null) return policyDetail(H.policies[S.pol]);
+  const q = S.q.trim().toLowerCase(), hit = p => !q || [p.name, p.no, p.insurer, p.who, p.by, p.type, p.status].join(' ').toLowerCase().includes(q) || (/\d/.test(q) && !/[^\d\s-]/.test(q) && p.no.replace(/\D/g, '').includes(q.replace(/\D/g, '')));
+  const paid = premiumsIn(), prem = sum(paid, p => p.amt), nodate = H.premiums.filter(p => !p.y), loose = (q ? H.premiums.filter(hit) : paid).filter(p => !p.known && (!S.fam || p.who === S.fam));
+  const list = H.policies.filter(p => (!S.fam || p.who === S.fam) && hit(p)), live = list.filter(p => p.inForce), ended = list.filter(p => !p.inForce), force = live.filter(p => p.counted);
   const twice = list.some(p => p.twice);
   return `<div class="between" style="flex-wrap:wrap"><span class="soft">Cover and premiums for the whole family, whoever pays</span>${tabs}</div>
-<section class="glass stack" style="gap:8px"><div class="between" style="flex-wrap:wrap"><div><h2>Premiums paid, ${c.period}</h2><span class="soft sm">From the Payment Log${c.only ? '. Premiums paid by card are also in your spending, so don’t add the two together.' : ''}</span></div><span class="mid num">${baht(prem)}</span></div>${premiumChart(200)}</section>
+<label><span class="hide">Search insurance</span><input id="q" class="search" type="search" placeholder="Search policy number, name, insurer or person" value="${esc(S.q)}"></label>
+${q ? `<span class="soft sm" role="status">${list.length ? list.length + (list.length === 1 ? ' policy' : ' policies') + ' found' : 'No policy matches. Try part of the number or the insurer’s name.'}</span>` : `<section class="glass stack" style="gap:8px"><div class="between" style="flex-wrap:wrap"><div><h2>Premiums paid, ${c.period}</h2><span class="soft sm">From the Payment Log${c.only ? '. Premiums paid by card are also in your spending, so don’t add the two together.' : ''}</span></div><span class="mid num">${baht(prem)}</span></div>${premiumChart(200)}</section>`}
 <section class="glass stack" style="gap:14px"><div class="between" style="flex-wrap:wrap"><div><h2>Policies in force</h2><span class="soft sm">${force.length} policies, life cover ${baht(sum(force, p => p.cover))}</span></div><div class="wrap">${pill('Everyone', !S.fam, () => set({ fam: '' }))}${H.people.map(n => pill(n, S.fam === n, () => set({ fam: n }))).join('')}</div></div>
 ${policyTable(live, c, false, true)}
+${live.length ? '<p class="soft sm">Choose a policy to see every payment and how much was actually paid.</p>' : ''}
 ${twice ? '<p class="soft sm">A policy marked "Listed twice" is in the sheet two times with different details. Both rows are shown, but its cover is added up once.</p>' : ''}
 ${nodate.length ? `<p class="soft sm">${nodate.length === 1 ? 'One premium' : nodate.length + ' premiums'} in the log (${baht(sum(nodate, p => p.amt))}) ${nodate.length === 1 ? 'has' : 'have'} no date, so no year counts ${nodate.length === 1 ? 'it' : 'them'}.</p>` : ''}</section>
 ${loose.length ? `<section class="glass stack" style="gap:14px"><div><h2>Payments with no matching policy</h2><span class="soft sm">The policy number in the Payment Log isn’t in the Policy Tracker.</span></div><div class="scroll"><table class="t" style="min-width:520px"><thead><tr><th>Date</th><th>Policy</th><th>Number</th><th>Covers</th><th class="r">Paid</th></tr></thead><tbody>${loose.map(p => `<tr><td class="num">${day(p.d)}</td><th scope="row">${esc(p.name)}</th><td>${esc(p.no)}</td><td>${esc(p.who)}</td><td class="r"><strong>${baht(p.amt)}</strong></td></tr>`).join('')}</tbody></table></div></section>` : ''}
@@ -395,19 +399,55 @@ ${ended.length ? `<section class="glass stack off" style="gap:14px"><h2>Ended, l
 /** byPerson puts each person's policies under their name. */
 function policyTable(list, c, value, byPerson) {
   if (!list.length) return '<p class="soft">No policies here.</p>';
-  const seen = {}, paid = {};
+  const seen = {}, paid = {}, ever = {};
+  H.premiums.forEach(p => { ever[p.no] = (ever[p.no] || 0) + p.amt; });
   premiumsIn().forEach(p => { paid[p.no] = (paid[p.no] || 0) + p.amt; });
   list = H.people.flatMap(n => list.filter(p => p.who === n));
   const title = p => {
     const own = list.filter(x => x.who === p.who && x.counted);
-    return `<tr class="who"><th scope="rowgroup" colspan="5">${esc(p.who)}<span class="soft">${own.length} ${own.length === 1 ? 'policy' : 'policies'}</span></th><td class="r"><strong>${baht(sum(own, x => x.cover))}</strong></td><td></td><td></td></tr>`;
+    return `<tr class="who"><th scope="rowgroup" colspan="4">${esc(p.who)}<span class="soft">${own.length} ${own.length === 1 ? 'policy' : 'policies'}</span></th><td class="r"><strong>${baht(sum(own, x => x.cover))}</strong></td><td></td><td></td><td></td></tr>`;
   };
-  return `<div class="scroll"><table class="t" style="min-width:860px"><thead><tr><th style="width:28%">Policy</th><th>Covers</th><th>Paid by</th><th>Since</th><th>Status</th><th class="r">Life cover</th><th class="r">${value ? 'Value today' : 'Yearly premium'}</th><th class="r">Paid, ${c.period}</th></tr></thead><tbody>
+  return `<div class="scroll"><table class="t" style="min-width:860px"><thead><tr><th style="width:28%">Policy</th>${byPerson ? '' : '<th>Covers</th>'}<th>Paid by</th><th>Since</th><th>Status</th><th class="r">Life cover</th><th class="r">${value ? 'Value today' : 'Yearly premium'}</th><th class="r">Paid, ${c.period}</th><th class="r">Paid, all years</th></tr></thead><tbody>
 ${list.map((p, i) => {
     const mine = seen[p.no] ? 0 : paid[p.no] || 0;
     seen[p.no] = true;
-    return `${byPerson && p.who !== list[i - 1]?.who ? title(p) : ''}<tr><th scope="row">${esc(p.name)}<div class="soft" style="font-size:13px;font-weight:500">${esc([p.insurer, p.no].filter(Boolean).join(' '))}</div>${p.twice ? '<span class="tag">Listed twice</span>' : ''}</th><td>${esc(p.who)}</td><td>${esc(p.by)}</td><td class="num">${esc(p.since)}</td><td>${esc(p.status)}</td><td class="r">${p.cover ? baht(p.cover) : ''}</td><td class="r">${value ? (p.value ? baht(p.value) : '<span class="soft">No data</span>') : p.premium ? baht(p.premium) : ''}</td><td class="r"><strong>${mine ? baht(mine) : ''}</strong></td></tr>`;
+    return `${byPerson && p.who !== list[i - 1]?.who ? title(p) : ''}<tr><th scope="row"><button type="button" class="link" style="min-height:0" ${on(() => openPolicy(p))}>${esc(p.name)}</button><div class="soft" style="font-size:13px;font-weight:500">${esc([p.insurer, p.no].filter(Boolean).join(' '))}</div>${p.twice ? '<span class="tag">Listed twice</span>' : ''}</th>${byPerson ? '' : `<td>${esc(p.who)}</td>`}<td>${esc(p.by)}</td><td class="num">${esc(p.since)}</td><td>${esc(p.status)}</td><td class="r">${p.cover ? baht(p.cover) : ''}</td><td class="r">${value ? (p.value ? baht(p.value) : '<span class="soft">No data</span>') : p.premium ? baht(p.premium) : ''}</td><td class="r"><strong>${mine ? baht(mine) : ''}</strong></td><td class="r">${ever[p.no] ? baht(ever[p.no]) : '<span class="soft">None recorded</span>'}</td></tr>`;
   }).join('')}</tbody></table></div>`;
+}
+
+const openPolicy = p => { set({ pol: H.policies.indexOf(p) }); scrollTo(0, 0); root.querySelector('h2')?.focus(); };
+/** "2018, 2020 to 2022" */
+function spans(ys) {
+  const out = [];
+  ys.forEach(y => { const l = out.at(-1); if (l && l[1] === y - 1) l[1] = y; else out.push([y, y]); });
+  return out.map(([a, b]) => a === b ? String(a) : a + ' to ' + b).join(', ');
+}
+/** Every recorded payment of one policy. Only the Payment Log is counted, so a premium that is also in Transactions counts once. */
+function policyDetail(p) {
+  const rows = H.premiums.filter(x => x.no && x.no === p.no).sort((a, b) => (b.d || '0') < (a.d || '0') ? -1 : 1);
+  const total = sum(rows, x => x.amt), yearly = p.often === 'Annual' && p.each > 0, plan = yearly ? rows.length * p.each : 0, gap = total - plan;
+  const payers = {}, years = rows.filter(x => x.y).map(x => x.y), undated = rows.filter(x => !x.y).length;
+  rows.forEach(x => { const o = payers[x.by || 'Not recorded'] ||= { n: 0, v: 0 }; o.n++; o.v += x.amt; });
+  // Years in which a yearly premium was due, but nothing is in the log.
+  const start = Number(p.since), end = Math.min(p.lastYear || Infinity, H.years.at(-1).y), empty = [];
+  if (yearly && start) for (let y = start; y <= end; y++) if (!years.includes(y)) empty.push(y);
+  // Same person and same amount under a number the Policy Tracker doesn't have: probably a typing slip in the log.
+  const alike = {};
+  if (p.each) H.premiums.forEach(x => { if (!x.known && x.who === p.who && x.amt === p.each) (alike[x.no || 'no number'] ||= []).push(x); });
+  const diff = n => Math.abs(n) < 1 ? 'Same' : baht(Math.abs(n)) + (n > 0 ? ' more' : ' less');
+  const fact = (k, v) => `<div><span class="soft sm">${k}</span><div><strong>${v}</strong></div></div>`;
+  return `<div><button type="button" class="link" ${on(() => { set({ pol: null }); scrollTo(0, 0); })}>Back to all policies</button></div>
+<section class="glass stack" style="gap:18px"><div><h2 tabindex="-1">${esc(p.name)}</h2><span class="soft sm">${esc([p.insurer, p.no].filter(Boolean).join(' '))}</span></div>
+<div class="facts">${fact('Covers', esc(p.who))}${fact('Usually paid by', esc(p.by) || 'Not recorded')}${fact('Since', esc(p.since) || 'Not recorded')}${fact('Status', esc(p.status))}${fact('Life cover', p.cover ? baht(p.cover) : 'None')}${fact('Planned premium', p.each ? baht(p.each) + (yearly ? ' a year' : p.often === 'Monthly' ? ' a month' : p.often === 'Single Premium' ? ' once' : '') : 'Not recorded')}</div></section>
+<section class="glass stack" style="gap:4px"><div style="margin-bottom:8px"><h2>Actually paid</h2><span class="soft sm">From the Payment Log, all years. Each payment counts once, even if it is also in Transactions.</span></div>
+${rows.length ? `${Object.entries(payers).sort((a, b) => b[1].v - a[1].v).map(([n, o]) => `<div class="between money"><span>Paid by ${esc(n)}<small class="soft">${o.n} ${o.n === 1 ? 'payment' : 'payments'}</small></span><strong class="num">${baht(o.v)}</strong></div>`).join('')}
+<div class="between money"><strong>Total recorded</strong><strong class="mid num">${baht(total)}</strong></div>
+${yearly ? `<div class="between money"><span>Planned for the same ${rows.length === 1 ? 'payment' : rows.length + ' payments'}<small class="soft">At today’s planned premium</small></span><span class="num">${baht(plan)}</span></div>
+<div class="between money last"><span>Difference</span><strong class="num">${Math.abs(gap) < 1 ? 'None' : diff(gap) + ' than planned'}</strong></div>` : ''}` : '<p class="soft">No payment is recorded for this policy.</p>'}
+${rows.length && (empty.length || undated || (start && years.length && Math.min(...years) > start)) ? `<p class="note" style="margin-top:12px">${years.length ? `Records start in ${Math.min(...years)}${start ? ` and the policy started in ${start}` : ''}. ` : ''}${empty.length ? `Nothing is recorded for ${spans(empty)}, so the full amount paid may be higher.` : ''}${undated ? ` ${undated === 1 ? 'One payment has' : undated + ' payments have'} no date.` : ''}</p>` : ''}
+${Object.entries(alike).map(([n, l]) => `<p class="note" style="margin-top:12px">Not counted here: ${l.length === 1 ? 'one payment' : l.length + ' payments'} of ${baht(p.each)} for ${esc(p.who)} under ${n === 'no number' ? 'no policy number' : 'number ' + esc(n)}. ${l.length === 1 ? 'It' : 'They'} may belong to this policy.</p>`).join('')}</section>
+${rows.length ? `<section class="glass stack" style="gap:14px"><h2>Every payment</h2><div class="scroll"><table class="t" style="min-width:560px"><thead><tr><th>Date</th><th class="r">Amount</th>${yearly ? '<th class="r">Against plan</th>' : ''}<th>Paid by</th><th>How</th></tr></thead><tbody>${rows.map(x => `<tr><td class="num">${x.d ? day(x.d) : 'No date'}</td><td class="r"><strong>${exact(x.amt)}</strong></td>${yearly ? `<td class="r">${diff(x.amt - p.each)}</td>` : ''}<td>${esc(x.by) || 'Not recorded'}${x.named || !x.by ? '' : '<span class="soft">*</span>'}</td><td>${esc(x.how) || '<span class="soft">Not recorded</span>'}</td></tr>`).join('')}</tbody></table></div>
+${rows.some(x => x.by && !x.named) ? '<p class="soft sm">* The log doesn’t say who paid, so this is the policy’s usual payer.</p>' : ''}</section>` : ''}`;
 }
 
 function reports(c) {
