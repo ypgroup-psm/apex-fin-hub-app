@@ -19,6 +19,8 @@ const ICON = {
   ins: 'M7.36 13.43h0a1 1 0 0 1-.72 0h0A9.57 9.57 0 0 1 .5 4.49v-3a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v3a9.57 9.57 0 0 1-6.14 8.94Z',
   rep: 'M1.24 6.54l11.5-5.23M10.59.5l2.15.81l-.8 2.15m1.31 10.04h-2.5v-7a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 .5.5zm-5 0h-2.5V8a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 .5.5zm-5 0H.75v-4a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 .5.5z',
   people: 'M5 6.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5m-4.5 7h9v-.542A4.51 4.51 0 0 0 4.796 8.5A4.51 4.51 0 0 0 .5 12.958zm8.5-7a2.5 2.5 0 0 0 0-5m2.5 12h2v-.542A4.51 4.51 0 0 0 10 8.61',
+  next: 'M3.85.5L10 6.65a.48.48 0 0 1 0 .7L3.85 13.5',
+  back: 'M13.5 7H.5M4 3.5L.5 7L4 10.5',
   settings: 'm5.23 2.25l.43-1.11A1 1 0 0 1 6.59.5h.82a1 1 0 0 1 .93.64l.43 1.11l1.46.84l1.18-.18a1 1 0 0 1 1 .49l.4.7a1 1 0 0 1-.08 1.13l-.73.93v1.68l.75.93a1 1 0 0 1 .08 1.13l-.4.7a1 1 0 0 1-1 .49l-1.18-.18l-1.46.84l-.43 1.11a1 1 0 0 1-.93.64h-.84a1 1 0 0 1-.93-.64l-.43-1.11l-1.46-.84l-1.18.18a1 1 0 0 1-1-.49l-.4-.7a1 1 0 0 1 .08-1.13L2 7.84V6.16l-.75-.93a1 1 0 0 1-.08-1.13l.4-.7a1 1 0 0 1 1-.49l1.18.18zM5 7a2 2 0 1 0 4 0a2 2 0 0 0-4 0',
   out: 'M9.5 10.5v2a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v2M6.5 7h7m-2-2l2 2l-2 2',
   menu: 'M1.5.5h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1M5 .5v13',
@@ -270,14 +272,14 @@ ${tile('background:var(--t5)', 'up', inv >= 0 ? 'Out of investments' : 'Into inv
 ${c.only ? `<section class="glass stack" style="gap:10px"><div><h2>Bought for others</h2><span class="soft" style="font-size:13px">Companies and family. Not part of your spending.</span></div>${lent ? othersChart(224) : '<p class="soft">Nothing marked as bought for others.</p>'}</section>` : cashLine()}
 </div>
 <div class="three">
-<section class="glass stack" style="gap:12px"><div class="between"><h2>Your spending</h2><button type="button" class="link sm" ${on(() => go('rep'))}>See all</button></div>
+<section class="glass stack" style="gap:12px"><div class="between"><h2>Your spending</h2><button type="button" class="link sm" ${on(() => go('rep'))}>See all${icon(ICON.next, 12)}</button></div>
 <div style="position:relative;width:150px;height:150px;margin:0 auto"><svg width="150" height="150" viewBox="0 0 190 190" aria-hidden="true">${rings}</svg><div class="stack" style="position:absolute;inset:0;align-items:center;justify-content:center"><strong class="num" style="font-size:18px">\u0E3F${short(out)}</strong></div></div>
 <div class="stack">${parts.map(p => `<button type="button" class="barbtn sm" style="display:flex;align-items:center;justify-content:space-between;min-height:36px;padding:4px 10px" ${on(() => go('rep', { rg: p.rg }))}><span class="row" style="gap:8px">${dot(p.color)}${esc(p.name)}</span><strong class="num">${Math.round(p.v / total * 100)}%</strong></button>`).join('')}</div></section>
-<section class="glass stack" style="gap:16px"><div class="between"><h2>Whose card spending</h2><button type="button" class="link sm" ${on(() => go('acc'))}>See all</button></div>
+<section class="glass stack" style="gap:16px"><div class="between"><h2>Whose card spending</h2><button type="button" class="link sm" ${on(() => go('acc'))}>See all${icon(ICON.next, 12)}</button></div>
 ${cards.slice(0, 5).map(x => `<div class="stack" style="gap:6px"><div class="between sm"><span>${esc(x.name)}</span><strong class="num">${baht(x.total)}</strong></div>${segments(x, (x.total / cmax * 100).toFixed(1) + '%')}</div>`).join('')}
 <div class="wrap legend" style="gap:4px 14px">${H.owners.filter(o => used.has(o.k)).map(o => `<span class="row" style="gap:6px">${dot(COL[o.k])}${esc(o.name)}</span>`).join('')}</div>
 ${c.end ? `<div class="between" style="border-top:1px solid var(--line);padding-top:14px;margin-top:auto"><div class="sm"><strong>${owedWords(c.end.owed.company + c.end.owed.f)}</strong><div class="soft" style="font-size:13px">${c.asOf}</div></div><strong class="num">${baht(Math.abs(c.end.owed.company + c.end.owed.f))}</strong></div>` : ''}</section>
-<section class="glass stack" style="gap:8px"><div class="between"><h2>Family insurance</h2><button type="button" class="link sm" ${on(() => go('ins'))}>See all</button></div>
+<section class="glass stack" style="gap:8px"><div class="between"><h2>Family insurance</h2><button type="button" class="link sm" ${on(() => go('ins'))}>See all${icon(ICON.next, 12)}</button></div>
 <div class="soft sm">Premiums paid, ${c.period}</div><strong class="mid num">${baht(prem)}</strong>${premiumChart(130)}
 <div class="between" style="border-top:1px solid var(--line);padding-top:14px;margin-top:6px"><div class="sm"><strong>Life cover in force${c.end ? '' : ' today'}</strong><div class="soft" style="font-size:13px">${force.length} policies</div></div><strong class="num">${baht(sum(force, p => p.cover))}</strong></div></section>
 </div>`;
@@ -411,11 +413,12 @@ function policyTable(list, c, value, byPerson) {
 ${list.map((p, i) => {
     const mine = seen[p.no] ? 0 : paid[p.no] || 0;
     seen[p.no] = true;
-    return `${byPerson && p.who !== list[i - 1]?.who ? title(p) : ''}<tr><th scope="row"><button type="button" class="link" style="min-height:0" ${on(() => openPolicy(p))}>${esc(p.name)}</button><div class="soft" style="font-size:13px;font-weight:500">${esc([p.insurer, p.no].filter(Boolean).join(' '))}</div>${p.twice ? '<span class="tag">Listed twice</span>' : ''}</th>${byPerson ? '' : `<td>${esc(p.who)}</td>`}<td>${esc(p.by)}</td><td class="num">${esc(p.since)}</td><td>${esc(p.status)}</td><td class="r">${p.cover ? baht(p.cover) : ''}</td><td class="r">${value ? (p.value ? baht(p.value) : '<span class="soft">No data</span>') : p.premium ? baht(p.premium) : ''}</td><td class="r"><strong>${mine ? baht(mine) : ''}</strong></td><td class="r">${ever[p.no] ? baht(ever[p.no]) : '<span class="soft">None recorded</span>'}</td></tr>`;
+    return `${byPerson && p.who !== list[i - 1]?.who ? title(p) : ''}<tr class="opens" ${on(() => openPolicy(p))}><th scope="row"><button type="button" class="name" ${on(() => openPolicy(p))}>${esc(p.name)}${icon(ICON.next, 12)}</button><div class="soft" style="font-size:13px;font-weight:500">${esc([p.insurer, p.no].filter(Boolean).join(' '))}</div>${p.twice ? '<span class="tag">Listed twice</span>' : ''}</th>${byPerson ? '' : `<td>${esc(p.who)}</td>`}<td>${esc(p.by)}</td><td class="num">${esc(p.since)}</td><td>${esc(p.status)}</td><td class="r">${p.cover ? baht(p.cover) : ''}</td><td class="r">${value ? (p.value ? baht(p.value) : '<span class="soft">No data</span>') : p.premium ? baht(p.premium) : ''}</td><td class="r"><strong>${mine ? baht(mine) : ''}</strong></td><td class="r">${ever[p.no] ? baht(ever[p.no]) : '<span class="soft">None recorded</span>'}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 
-const openPolicy = p => { set({ pol: H.policies.indexOf(p) }); scrollTo(0, 0); root.querySelector('h2')?.focus(); };
+let listAt = 0; // where the list was scrolled to, so going back returns there
+const openPolicy = p => { listAt = scrollY; set({ pol: H.policies.indexOf(p) }); scrollTo(0, 0); root.querySelector('h2')?.focus(); };
 /** "2018, 2020 to 2022" */
 function spans(ys) {
   const out = [];
@@ -436,7 +439,7 @@ function policyDetail(p) {
   if (p.each) H.premiums.forEach(x => { if (!x.known && x.who === p.who && x.amt === p.each) (alike[x.no || 'no number'] ||= []).push(x); });
   const diff = n => Math.abs(n) < 1 ? 'Same' : baht(Math.abs(n)) + (n > 0 ? ' more' : ' less');
   const fact = (k, v) => `<div><span class="soft sm">${k}</span><div><strong>${v}</strong></div></div>`;
-  return `<div><button type="button" class="link" ${on(() => { set({ pol: null }); scrollTo(0, 0); })}>Back to all policies</button></div>
+  return `<div><button type="button" class="pill back" ${on(() => { set({ pol: null }); scrollTo(0, listAt); })}>${icon(ICON.back, 14)}All policies</button></div>
 <section class="glass stack" style="gap:18px"><div><h2 tabindex="-1">${esc(p.name)}</h2><span class="soft sm">${esc([p.insurer, p.no].filter(Boolean).join(' '))}</span></div>
 <div class="facts">${fact('Covers', esc(p.who))}${fact('Usually paid by', esc(p.by) || 'Not recorded')}${fact('Since', esc(p.since) || 'Not recorded')}${fact('Status', esc(p.status))}${fact('Life cover', p.cover ? baht(p.cover) : 'None')}${fact('Planned premium', p.each ? baht(p.each) + (yearly ? ' a year' : p.often === 'Monthly' ? ' a month' : p.often === 'Single Premium' ? ' once' : '') : 'Not recorded')}</div></section>
 <section class="glass stack" style="gap:4px"><div style="margin-bottom:8px"><h2>Actually paid</h2><span class="soft sm">From the Payment Log, all years. Each payment counts once, even if it is also in Transactions.</span></div>

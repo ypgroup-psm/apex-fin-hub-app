@@ -31,7 +31,7 @@ a{color:inherit}a:hover{color:inherit}
 .nav svg{flex:none}
 .tile{border-radius:18px;padding:16px 14px;border:3px solid var(--edge)!important;text-align:left;display:flex;flex-direction:column;gap:4px;width:100%}
 @media(max-width:900px){.shell{flex-direction:column}.side{width:auto;border-right:0;border-bottom:1px solid var(--edge);padding:14px 16px;gap:12px}.side nav{flex-direction:row!important;overflow-x:auto}.side .foot{display:none!important}}
-.link{border:0;background:none;padding:0;min-height:44px;font-weight:600!important;text-decoration:underline;text-underline-offset:4px;text-align:left}
+.link{border:0;background:none;padding:0;min-height:44px;font-weight:600!important;color:var(--btn)!important;text-align:left;display:inline-flex;align-items:center;gap:6px}.link:hover{opacity:.75}
 .row{display:flex;align-items:center;gap:12px}
 .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stack{display:flex;flex-direction:column}
@@ -113,3 +113,6 @@ a{color:inherit}a:hover{color:inherit}
 .t .who th,.t .who td{background:var(--on);font-size:16px;font-weight:700}.who th span{margin-left:10px;font-size:13px;font-weight:500}
 .pile{display:flex;flex-direction:column;gap:2px;overflow:hidden}
 .facts{display:grid;gap:14px 16px;grid-template-columns:repeat(auto-fit,minmax(min(46%,190px),1fr))}
+.app .name{border:0;background:none;padding:0;font-weight:700;text-align:left;display:inline-flex;align-items:center;gap:8px}.name svg{color:var(--soft)}
+.opens{cursor:pointer}.t .opens:hover>*{background:var(--solid);background:color-mix(in srgb,var(--on) 35%,transparent)}.opens:hover .name svg{color:var(--ink)}
+.app .back{display:inline-flex;align-items:center;gap:8px}
