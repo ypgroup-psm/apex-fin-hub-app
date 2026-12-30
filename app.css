@@ -111,3 +111,4 @@ a{color:inherit}a:hover{color:inherit}
 .banks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,262px),1fr));align-items:start}
 .bank{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:14px;padding:16px}.bank h3{margin:0;font-size:17px}.bank>.between:first-child{border-bottom:1px solid var(--line);padding-bottom:10px}
 .t .who th,.t .who td{background:var(--on);font-size:16px;font-weight:700}.who th span{margin-left:10px;font-size:13px;font-weight:500}
+.pile{display:flex;flex-direction:column;gap:2px;overflow:hidden}

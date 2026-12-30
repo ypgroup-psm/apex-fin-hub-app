@@ -4,6 +4,7 @@
 'use strict';
 {
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const COL = { me: 'var(--you)', a: 'var(--a)', b: 'var(--b)', c: 'var(--c)', n: 'var(--rest)', f: 'var(--f)', in: 'var(--in)' };
 const TOP = ['var(--you)', 'var(--a)', 'var(--b)', 'var(--c)'];
 const TINT = ['cream', 'blue', 'pink', 'olive'];
@@ -18,7 +19,7 @@ const ICON = {
   ins: 'M7.36 13.43h0a1 1 0 0 1-.72 0h0A9.57 9.57 0 0 1 .5 4.49v-3a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v3a9.57 9.57 0 0 1-6.14 8.94Z',
   rep: 'M1.24 6.54l11.5-5.23M10.59.5l2.15.81l-.8 2.15m1.31 10.04h-2.5v-7a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 .5.5zm-5 0h-2.5V8a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 .5.5zm-5 0H.75v-4a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 .5.5z',
   people: 'M5 6.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5m-4.5 7h9v-.542A4.51 4.51 0 0 0 4.796 8.5A4.51 4.51 0 0 0 .5 12.958zm8.5-7a2.5 2.5 0 0 0 0-5m2.5 12h2v-.542A4.51 4.51 0 0 0 10 8.61',
-  mine: 'M11 5.5H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1m-.5 0V4a3.5 3.5 0 1 0-7 0v1.5M7 10a.5.5 0 1 0 0-1a.5.5 0 0 0 0 1',
+  settings: 'm5.23 2.25l.43-1.11A1 1 0 0 1 6.59.5h.82a1 1 0 0 1 .93.64l.43 1.11l1.46.84l1.18-.18a1 1 0 0 1 1 .49l.4.7a1 1 0 0 1-.08 1.13l-.73.93v1.68l.75.93a1 1 0 0 1 .08 1.13l-.4.7a1 1 0 0 1-1 .49l-1.18-.18l-1.46.84l-.43 1.11a1 1 0 0 1-.93.64h-.84a1 1 0 0 1-.93-.64l-.43-1.11l-1.46-.84l-1.18.18a1 1 0 0 1-1-.49l-.4-.7a1 1 0 0 1 .08-1.13L2 7.84V6.16l-.75-.93a1 1 0 0 1-.08-1.13l.4-.7a1 1 0 0 1 1-.49l1.18.18zM5 7a2 2 0 1 0 4 0a2 2 0 0 0-4 0',
   out: 'M9.5 10.5v2a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v2M6.5 7h7m-2-2l2 2l-2 2',
   menu: 'M1.5.5h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1M5 .5v13',
   left: 'M12 10.5v2a1 1 0 0 1-1 1H1.5a1 1 0 0 1-1-1V5a3 3 0 0 1 3-3H10v2.5M13 7.5H9.5A.5.5 0 0 0 9 8v2a.5.5 0 0 0 .5.5H13a.5.5 0 0 0 .5-.5V8a.5.5 0 0 0-.5-.5m-1 0v-2a1 1 0 0 0-1-1H3.5',
@@ -105,7 +106,7 @@ async function derive(password, salt) {
 async function newKey(password) { const salt = newSalt(); return { salt, key: await derive(password, salt) }; }
 
 /* ---------- state ---------- */
-const start = { page: 'home', yr: null, q: '', f: 'all', drill: null, n: 50, ins: true, fam: '', rep: true, rg: null, edit: null, people: null, msg: '', err: '' };
+const start = { page: 'home', yr: null, q: '', f: 'all', drill: null, n: 50, ins: true, fam: '', rep: true, rg: null, tab: '', edit: null, people: null, msg: '', err: '' };
 let S = { ...start }, me = null, H = null, view = { name: 'loading' }, busy = false;
 let dark = store.get('dark') === null ? matchMedia('(prefers-color-scheme: dark)').matches : store.get('dark') === '1';
 let shut = store.get('shut') === '1';
@@ -184,23 +185,39 @@ const pill = (label, pressed, fn) => `<button type="button" class="pill" aria-pr
 function chart(sc, pts, inner, height, over = '') {
   return `<div class="chart" style="min-height:${height}px"><div class="axis soft num">${sc.ticks.map(k => `<span style="bottom:${k.y}%">${k.t}</span>`).join('')}</div>
 <div class="stack" style="flex:1"><div class="plot">${sc.ticks.map(k => `<span class="grid" style="bottom:${k.y}%"></span>`).join('')}${over}${pts.map(inner).join('')}</div>
-<div class="names soft${S.yr === 'all' ? '' : ' months'}">${pts.map(p => `<span>${esc(p.name[0])}<i>${esc(p.name.slice(1))}</i></span>`).join('')}</div></div></div>`;
+<div class="names soft${S.yr === 'all' ? '' : ' months'}">${pts.map(p => `<span>${esc(p.name[0])}<i>${esc(p.name.slice(1))}</i>${p.miss ? '*' : ''}</span>`).join('')}</div></div></div>`;
 }
 const column = (p, tip, body) => `<button type="button" class="col" aria-label="${esc(tip.join(', '))}" ${on(p.open)}><span class="tip">${tip.map(esc).join('<br>')}</span>${body}</button>`;
 const bar = (h, c, one) => `<span class="bar${one ? ' one' : ''}" style="height:${Math.max(0, h)}%;background:${c}"></span>`;
 
 function slots() {
   if (S.yr === 'all') return H.years.map(o => ({ name: '\u2019' + String(o.y).slice(2), full: String(o.y), a: H.tx.filter(t => t.y === o.y), pos: endOf(o.y), y: o.y, open: () => pickYear(o.y) }));
-  return MON.map((name, m) => ({ name, full: name + ' ' + S.yr, m, a: H.tx.filter(t => t.y === S.yr && t.m === m), pos: H.pos[S.yr + '-' + m], open: () => go('tx', { drill: { m } }) }));
+  const miss = gaps(S.yr);
+  return MON.map((name, m) => ({ name, full: name + ' ' + S.yr + (miss.includes(m) ? ' (may be incomplete)' : ''), miss: miss.includes(m), m, a: H.tx.filter(t => t.y === S.yr && t.m === m), pos: H.pos[S.yr + '-' + m], open: () => go('tx', { drill: { m } }) }));
 }
 const lastMonth = y => Number(H.years.find(o => o.y === y).last.slice(5, 7)) - 1;
 const endOf = y => H.pos[y + '-' + lastMonth(y)];
-const pickYear = yr => set({ yr, n: 50, drill: null, rg: null });
+const cardsOnly = y => !!H.years.find(o => o.y === y)?.cardsOnly;
+const pickYear = yr => set({ yr, n: 50, drill: null, rg: null, f: S.f === 'in' && cardsOnly(yr) ? 'all' : S.f });
+/** Months, from 0, whose card statement looks missing. */
+const gaps = y => (H.years.find(o => o.y === y).missing || []).flatMap(o => o.months.map(m => m - 1));
 
 function flowChart(height) {
   const pts = slots().map(o => ({ ...o, i: income(o.a), o: spent(o.a) }));
   const sc = scale(0, Math.max(...pts.map(p => Math.max(p.i, p.o))));
   return chart(sc, pts, p => column(p, [p.full, 'In ' + baht(p.i), 'Spent ' + baht(p.o)], bar(sc.y(p.i), 'var(--in)') + bar(sc.y(p.o), 'var(--you)')), height);
+}
+function spentChart(height) {
+  const pts = slots().map(o => ({ ...o, v: spent(o.a) })), sc = scale(0, Math.max(...pts.map(p => p.v)));
+  return chart(sc, pts, p => column(p, [p.full, 'Spent ' + baht(p.v)], bar(sc.y(p.v), 'var(--you)', true)), height);
+}
+/** What was bought for companies and family, one colour each. */
+function othersChart(height) {
+  const others = H.owners.filter(o => o.k !== 'me');
+  const pts = slots().map(o => { const parts = others.map(w => ({ ...w, v: sum(o.a.filter(t => t.kind === 'buy' && t.who === w.k), t => t.amt - t.cost) })).filter(w => w.v > 0); return { ...o, parts, v: sum(parts, w => w.v) }; });
+  const sc = scale(0, Math.max(...pts.map(p => p.v))), used = others.filter(o => pts.some(p => p.parts.some(w => w.k === o.k)));
+  return `${chart(sc, pts, p => column(p, [p.full, ...p.parts.map(w => w.name + ' ' + baht(w.v))], `<span class="bar one pile" style="height:${sc.y(p.v)}%">${p.parts.map(w => `<span style="flex:${w.v} 1 0;background:${COL[w.k]}"></span>`).join('')}</span>`), height)}
+<div class="wrap legend" style="gap:4px 14px">${used.map(o => `<span class="row" style="gap:6px">${dot(COL[o.k])}${esc(o.name)}</span>`).join('')}</div>`;
 }
 const flowLegend = `<div class="row sm"><span class="row" style="gap:6px">${dot('var(--in)')}In</span><span class="row" style="gap:6px">${dot('var(--you)')}Spent</span></div>`;
 
@@ -208,7 +225,7 @@ function premiumsIn() { return H.premiums.filter(p => p.y && (S.yr === 'all' || 
 function premiumChart(height) {
   const pts = slots().map(o => ({ ...o, v: sum(H.premiums.filter(p => S.yr === 'all' ? p.y === o.y : p.y === S.yr && p.m === o.m), p => p.amt) }));
   const sc = scale(0, Math.max(...pts.map(p => p.v)));
-  return chart(sc, pts.map(p => ({ ...p, name: S.yr === 'all' ? p.name : p.name[0], open: () => go('ins', { ins: true }) })), p => column(p, [p.full + ': ' + (p.v ? baht(p.v) : 'none')], bar(sc.y(p.v), 'var(--you)', true)), height);
+  return chart(sc, pts.map(p => ({ ...p, miss: false, full: p.full.replace(' (may be incomplete)', ''), name: S.yr === 'all' ? p.name : p.name[0], open: () => go('ins', { ins: true }) })), p => column(p, [p.full + ': ' + (p.v ? baht(p.v) : 'none')], bar(sc.y(p.v), 'var(--you)', true)), height);
 }
 
 /* ---------- pages ---------- */
@@ -218,11 +235,14 @@ function home(c) {
   const tile = (style, ic, label, value, note, fn) => `<button type="button" class="tile" style="${style}" ${on(fn)}><span class="row sm" style="gap:8px">${icon(ICON[ic], 16)}${label}</span><strong class="mid num">${value}</strong><small>${esc(note)}</small></button>`;
   const vs = (v, f) => { if (!c.prev) return c.period; const p = f(c.prev), d = p ? Math.round((v / p - 1) * 100) : 0; return d ? Math.abs(d) + '% ' + (d > 0 ? 'more' : 'less') + ' than ' + (S.yr - 1) : 'Same as ' + (S.yr - 1); };
 
+  const cashLine = () => {
   const pts = slots(), known = pts.filter(o => o.pos);
   const ws = scale(Math.min(...known.map(o => o.pos.net)), Math.max(...known.map(o => o.pos.net))), W = 600 / pts.length;
   const line = known.map((o, i) => (i ? 'L' : 'M') + ((i + .5) * W).toFixed(1) + ' ' + (100 - ws.y(o.pos.net)).toFixed(1)).join('');
   const lineSvg = `<svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><path d="${line}L${(known.length - .5) * W} 100L${W / 2} 100Z" fill="var(--you)" opacity=".1"/><path d="${line}" fill="none" stroke="var(--you)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
   const net = chart(ws, pts, o => o.pos ? column({ open: () => go('acc') }, [o.full + ': ' + baht(o.pos.net)], `<span style="position:absolute;bottom:${ws.y(o.pos.net)}%;left:50%;width:10px;height:10px;margin:0 0 -5px -5px;border-radius:50%;background:var(--you);box-shadow:0 0 0 2px var(--sheet)"></span>`) : '<span style="flex:1"></span>', 224, lineSvg);
+  return `<section class="glass stack" style="gap:10px"><div class="between" style="flex-wrap:wrap"><div><h2>Cash after bills</h2><span class="soft" style="font-size:13px">Bank cash and money owed to you, minus card bills. Investments are not in it.</span></div><strong class="mid num">${baht(c.end.net)}</strong></div>${net}</section>`;
+  };
 
   const groups = by(c.list, 'group').filter(g => g[1] > 0), total = sum(groups, g => g[1]) || 1, LEN = 2 * Math.PI * 80;
   const parts = groups.slice(0, 4).map((g, i) => ({ name: g[0], v: g[1], color: TOP[i], rg: g[0] }));
@@ -233,16 +253,21 @@ function home(c) {
 
   const cards = cardTotals(c.list), cmax = Math.max(1, ...cards.map(x => x.total)), used = new Set(cards.flatMap(x => x.parts.map(p => p.k)));
   const force = H.policies.filter(p => p.inForce && p.counted), prem = sum(premiumsIn(), p => p.amt);
+  const lent = sum(c.list.filter(t => t.kind === 'buy'), t => t.amt - t.cost), hint = S.yr === 'all' ? 'Choose a year to open it' : 'Choose a month to see its transactions';
   return `<div class="tiles">
+${c.only ? `${tile('background:var(--btn);color:var(--btnink)', 'acc', 'You spent', baht(out), vs(out, spent), () => go('rep'))}
+${tile('background:var(--t2)', 'people', 'Bought for others', baht(lent), 'Companies and family', () => go('acc'))}
+${tile('background:var(--t3)', 'coins', 'Everything bought', baht(out + lent), 'Yours and others’', () => go('tx'))}
+${c.end ? tile('background:var(--t4)', 'cash', 'Cash in bank', baht(c.end.cash), c.asOf, () => go('acc')) : tile('background:var(--t4)', 'rep', 'You spent a month', baht(out / c.months), 'On average', () => go('rep'))}` : `
 ${tile('background:var(--btn);color:var(--btnink)', 'left', left < 0 ? 'Spent more than came in' : 'Left over', baht(Math.abs(left)), inn ? Math.round(Math.abs(left) / inn * 100) + '% of money in' : c.period, () => go('rep'))}
 ${tile('background:var(--t2)', 'coins', 'Money in', baht(inn), vs(inn, income), () => go('tx', { f: 'in' }))}
 ${tile('background:var(--t3)', 'acc', 'You spent', baht(out), vs(out, spent), () => go('rep'))}
 ${tile('background:var(--t4)', 'cash', 'Cash in bank', baht(c.end.cash), c.asOf, () => go('acc'))}
-${tile('background:var(--t5)', 'up', inv >= 0 ? 'Out of investments' : 'Into investments', baht(Math.abs(inv)), inv >= 0 ? 'Sold, so not extra to your cash' : 'Bought more than you sold', () => go('ins', { ins: false }))}
+${tile('background:var(--t5)', 'up', inv >= 0 ? 'Out of investments' : 'Into investments', baht(Math.abs(inv)), inv >= 0 ? 'Sold, so not extra to your cash' : 'Bought more than you sold', () => go('ins', { ins: false }))}`}
 </div>
 <div class="two">
-<section class="glass stack" style="gap:10px"><div class="between" style="flex-wrap:wrap"><div><h2>Money in and your spending</h2><span class="soft" style="font-size:13px">${S.yr === 'all' ? 'Choose a year to open it' : 'Choose a month to see its transactions'}</span></div>${flowLegend}</div>${flowChart(224)}</section>
-<section class="glass stack" style="gap:10px"><div class="between" style="flex-wrap:wrap"><div><h2>Cash after bills</h2><span class="soft" style="font-size:13px">Bank cash and money owed to you, minus card bills. Investments are not in it.</span></div><strong class="mid num">${baht(c.end.net)}</strong></div>${net}</section>
+<section class="glass stack" style="gap:10px"><div class="between" style="flex-wrap:wrap"><div><h2>${c.only ? 'Your spending over time' : 'Money in and your spending'}</h2><span class="soft" style="font-size:13px">${hint}</span></div>${c.only ? '' : flowLegend}</div>${c.only ? spentChart(224) : flowChart(224)}</section>
+${c.only ? `<section class="glass stack" style="gap:10px"><div><h2>Bought for others</h2><span class="soft" style="font-size:13px">Companies and family. Not part of your spending.</span></div>${lent ? othersChart(224) : '<p class="soft">Nothing marked as bought for others.</p>'}</section>` : cashLine()}
 </div>
 <div class="three">
 <section class="glass stack" style="gap:12px"><div class="between"><h2>Your spending</h2><button type="button" class="link sm" ${on(() => go('rep'))}>See all</button></div>
@@ -251,10 +276,10 @@ ${tile('background:var(--t5)', 'up', inv >= 0 ? 'Out of investments' : 'Into inv
 <section class="glass stack" style="gap:16px"><div class="between"><h2>Whose card spending</h2><button type="button" class="link sm" ${on(() => go('acc'))}>See all</button></div>
 ${cards.slice(0, 5).map(x => `<div class="stack" style="gap:6px"><div class="between sm"><span>${esc(x.name)}</span><strong class="num">${baht(x.total)}</strong></div>${segments(x, (x.total / cmax * 100).toFixed(1) + '%')}</div>`).join('')}
 <div class="wrap legend" style="gap:4px 14px">${H.owners.filter(o => used.has(o.k)).map(o => `<span class="row" style="gap:6px">${dot(COL[o.k])}${esc(o.name)}</span>`).join('')}</div>
-<div class="between" style="border-top:1px solid var(--line);padding-top:14px;margin-top:auto"><div class="sm"><strong>${owedWords(c.end.owed.company + c.end.owed.f)}</strong><div class="soft" style="font-size:13px">${c.asOf}</div></div><strong class="num">${baht(Math.abs(c.end.owed.company + c.end.owed.f))}</strong></div></section>
+${c.end ? `<div class="between" style="border-top:1px solid var(--line);padding-top:14px;margin-top:auto"><div class="sm"><strong>${owedWords(c.end.owed.company + c.end.owed.f)}</strong><div class="soft" style="font-size:13px">${c.asOf}</div></div><strong class="num">${baht(Math.abs(c.end.owed.company + c.end.owed.f))}</strong></div>` : ''}</section>
 <section class="glass stack" style="gap:8px"><div class="between"><h2>Family insurance</h2><button type="button" class="link sm" ${on(() => go('ins'))}>See all</button></div>
 <div class="soft sm">Premiums paid, ${c.period}</div><strong class="mid num">${baht(prem)}</strong>${premiumChart(130)}
-<div class="between" style="border-top:1px solid var(--line);padding-top:14px;margin-top:6px"><div class="sm"><strong>Life cover in force</strong><div class="soft" style="font-size:13px">${force.length} policies</div></div><strong class="num">${baht(sum(force, p => p.cover))}</strong></div></section>
+<div class="between" style="border-top:1px solid var(--line);padding-top:14px;margin-top:6px"><div class="sm"><strong>Life cover in force${c.end ? '' : ' today'}</strong><div class="soft" style="font-size:13px">${force.length} policies</div></div><strong class="num">${baht(sum(force, p => p.cover))}</strong></div></section>
 </div>`;
 }
 const owedWords = n => n < 0 ? 'Paid to you ahead' : 'Still owed to you';
@@ -272,7 +297,7 @@ const segments = (x, w = '100%') => `<div class="seg" role="img" aria-label="${e
 const KIND = { back: 'Paid back', card: 'Card payment', inv: 'Investment', move: 'Own accounts' };
 function transactions(c) {
   const q = S.q.trim().toLowerCase(), d = S.drill, co = ['a', 'b', 'c', 'n'];
-  const keep = { all: () => true, me: t => t.kind === 'buy' && t.who === 'me', in: t => t.kind === 'in', biz: t => co.includes(t.who), f: t => t.who === 'f' }[S.f];
+  const keep = { all: () => true, me: t => t.kind === 'buy' && t.who === 'me', in: t => t.kind === 'in', biz: t => co.includes(t.who), f: t => t.who === 'f', check: t => t.check }[S.f];
   const found = c.list.filter(keep)
     .filter(t => !d || ((d.m === undefined || t.m === d.m) && (!d.g || (t.kind === 'buy' && t.cost && t.group === d.g)) && (!d.sub || t.sub === d.sub)))
     .filter(t => !q || [t.what, t.from, t.to, t.group, t.sub, H.owner[t.who], KIND[t.kind]].join(' ').toLowerCase().includes(q))
@@ -281,14 +306,14 @@ function transactions(c) {
   const cost = spent(found);
   return `<section class="glass stack" style="gap:18px">
 <div class="wrap"><label style="flex:1 1 240px"><span class="hide">Search transactions</span><input id="q" class="search" type="search" placeholder="Search shop, card or group" value="${esc(S.q)}"></label>
-${[['all', 'All'], ['me', 'Mine'], ['in', 'Money in'], ['biz', 'Companies'], ['f', 'Friends & family']].map(([k, l]) => pill(l, S.f === k, () => set({ f: k, n: 50 }))).join('')}</div>
+${[['all', 'All'], ['me', 'Mine'], ['in', 'Money in'], ['biz', 'Companies'], ['f', 'Friends & family'], ['check', 'To check']].filter(([k]) => k === S.f || !(k === 'in' && c.only && !c.end) && (k !== 'check' || c.list.some(t => t.check))).map(([k, l]) => pill(l, S.f === k, () => set({ f: k, n: 50 }))).join('')}</div>
 ${drill ? `<div class="wrap"><span>Showing only <strong>${esc(drill)}</strong></span><button type="button" class="link" ${on(() => set({ drill: null, n: 50 }))}>Show everything</button></div>` : ''}
 <span class="soft sm" role="status">${found.length.toLocaleString('en-US')} ${found.length === 1 ? 'transaction' : 'transactions'} in ${c.period}${cost ? ', your cost ' + exact(cost) : ''}</span>
 ${found.length ? `<div class="scroll"><table class="t" style="min-width:860px"><thead><tr><th style="width:11%">Date</th><th style="width:28%">What</th><th style="width:16%">Account</th><th style="width:15%">For</th><th style="width:14%">Group</th><th class="r" style="width:8%">Amount</th><th class="r" style="width:8%">Your cost</th></tr></thead><tbody>
 ${found.slice(0, S.n).map(t => {
     const who = t.kind === 'in' ? 'Money in' : t.who ? H.owner[t.who] : 'My money', color = t.kind === 'in' ? COL.in : COL[t.who] || 'var(--line)';
     const acct = t.kind === 'back' ? (t.to || 'Cash') : t.from + (t.to && t.kind !== 'in' && t.kind !== 'buy' ? ' to ' + t.to : '');
-    return `<tr><td class="num">${day(t.d)}</td><th scope="row" style="overflow-wrap:anywhere">${esc(t.what)}</th><td>${esc(acct)}</td><td><span class="row" style="gap:8px">${dot(color)}${esc(who)}</span></td><td>${esc(t.sub || t.group || KIND[t.kind] || 'Paid for others')}</td><td class="r">${t.kind === 'in' || t.kind === 'back' ? '+' : ''}${exact(t.amt)}</td><td class="r"><strong>${t.kind === 'buy' ? exact(t.cost) : ''}</strong></td></tr>`;
+    return `<tr><td class="num">${day(t.d)}</td><th scope="row" style="overflow-wrap:anywhere">${esc(t.what)}${t.check ? ' <span class="tag">To check</span>' : ''}</th><td>${esc(acct)}</td><td><span class="row" style="gap:8px">${dot(color)}${esc(who)}</span></td><td>${esc(t.sub || t.group || KIND[t.kind] || 'Paid for others')}</td><td class="r">${t.kind === 'in' || t.kind === 'back' ? '+' : ''}${exact(t.amt)}</td><td class="r"><strong>${t.kind === 'buy' ? exact(t.cost) : ''}</strong></td></tr>`;
   }).join('')}</tbody></table></div>` : '<p class="soft">Nothing matches. Clear the search or choose All.</p>'}
 ${found.length > S.n ? `<div><button type="button" class="pill" ${on(() => set({ n: S.n + 50 }))}>Show 50 more</button></div>` : ''}</section>`;
 }
@@ -299,10 +324,11 @@ function accounts(c) {
     return { k, name, lent: round(lent), back: round(back) };
   };
   const round = n => Math.round(n * 100) / 100, co = ['a', 'b', 'c', 'n'];
+  const cards = cardTotals(c.list);
+  if (!c.end) return bought(c, cards) + forOthers(c);
   const first = S.yr === 'all' ? H.years[0] : H.years.find(o => o.y === S.yr);
   const some = r => r.lent || r.back, before = first.owedBefore;
   const total = (name, r, was, now) => `<tr><th scope="row">${name}</th><td class="r">${baht(was)}</td><td class="r">${baht(r.lent)}</td><td class="r">${baht(r.back)}</td><td class="r"><strong>${now < 0 ? baht(-now) + ' ahead' : baht(now)}</strong></td></tr>`;
-  const cards = cardTotals(c.list);
   const owes = sum(H.cards, a => Math.max(0, c.end.acc[a.name] || 0)), sold = c.list.some(t => t.kind === 'inv' && t.amt < 0);
   // Accounts under their bank, biggest bank first. The bank's name isn't repeated on each account.
   const banks = {};
@@ -315,19 +341,30 @@ function accounts(c) {
 <p class="soft sm" style="margin-top:8px">${owes >= 1 ? `You still have ${baht(owes)} to pay on your cards, which will come out of this.` : 'You have nothing left to pay on your cards.'}${sold ? ' Money from investments you sold went into your accounts, so don’t add it again.' : ''}</p></section>
 <section class="glass stack" style="gap:16px"><div class="between" style="flex-wrap:wrap"><div><h2>Bank accounts</h2><span class="soft sm">${c.asOf}</span></div><strong class="mid num">${baht(c.end.cash)}</strong></div>
 <div class="banks">${groups.map(g => `<section class="bank"><div class="between"><h3>${esc(g.name)}</h3><strong class="num">${baht(g.v)}</strong></div>${g.list.map(b => `<div class="between sm"><span>${esc(b.n)}</span><span class="num">${exact(b.v)}</span></div>`).join('')}</section>`).join('')}</div></section>
-<div><h2>Bought on each card, ${c.period}</h2><p class="soft sm" style="margin-top:4px">Everything bought on the card, for you and for others. This is not what you owe. What is left to pay is under each card.</p></div>
-<div class="cardgrid">${cards.map((x, i) => {
-    const bill = c.end.acc[x.name] || 0;
-    return `<section class="glass stack" style="gap:14px;background:linear-gradient(var(--${TINT[i % 4]}) 0 134px,var(--glass) 134px)"><h2>${esc(x.name)}</h2><div style="margin-bottom:10px"><div class="mid num" style="font-size:28px">${baht(x.total)}</div><span class="soft sm">Bought, ${c.period}</span></div>${segments(x)}
-<div class="stack sm" style="gap:6px">${x.parts.map(p => `<div class="between"><span class="row" style="gap:8px">${dot(COL[p.k])}${esc(p.name)}</span><strong class="num">${baht(p.v)}</strong></div>`).join('')}</div>
-<div class="between sm" style="border-top:1px solid var(--line);padding-top:12px;margin-top:auto"><span>Left to pay<br><small class="soft">${c.asOf}</small></span><strong class="num">${Math.abs(bill) < 1 ? 'Nothing' : bill < 0 ? baht(-bill) + ' in credit' : baht(bill)}</strong></div></section>`;
-  }).join('')}</div>
-<section class="glass stack" style="gap:14px"><div><h2>What you paid for others</h2><span class="soft sm">Paybacks never count as income. "Not named" means the note in the sheet doesn’t say which company.</span></div>
+${bought(c, cards)}
+${c.only ? forOthers(c) : `<section class="glass stack" style="gap:14px"><div><h2>What you paid for others</h2><span class="soft sm">Paybacks never count as income. "Not named" means the note in the sheet doesn’t say which company.</span></div>
 <div class="scroll"><table class="t"><thead><tr><th style="width:28%">Who</th><th class="r">Owed before</th><th class="r">You paid</th><th class="r">Paid back</th><th class="r">Still owed</th></tr></thead><tbody>
 ${co.map(k => row(k, H.owner[k], w => w === k)).filter(some).map(r => `<tr><th scope="row" style="padding-left:28px;font-weight:500"><span class="row" style="gap:8px">${dot(COL[r.k])}${esc(r.name)}</span></th><td></td><td class="r">${baht(r.lent)}</td><td class="r">${baht(r.back)}</td><td></td></tr>`).join('')}
 ${total('All companies', row('', '', w => co.includes(w)), before.company, c.end.owed.company)}
 ${total(`<span class="row" style="gap:8px">${dot(COL.f)}${esc(H.owner.f)}</span>`, row('', '', w => w === 'f'), before.f, c.end.owed.f)}
-</tbody></table></div></section>`;
+</tbody></table></div></section>`}`;
+}
+/** Years without paybacks can only say what was bought, not what is owed. */
+function forOthers(c) {
+  const rows = H.owners.filter(o => o.k !== 'me').map(o => ({ ...o, list: c.list.filter(t => t.kind === 'buy' && t.who === o.k) })).filter(o => o.list.length);
+  if (!rows.length) return '';
+  const line = (name, list) => `<tr><th scope="row">${name}</th><td class="r">${list.length.toLocaleString('en-US')}</td><td class="r"><strong>${baht(sum(list, t => t.amt - t.cost))}</strong></td></tr>`;
+  return `<section class="glass stack" style="gap:14px"><div><h2>What you bought for others</h2><span class="soft sm">Paybacks weren’t recorded before ${c.full || 'your newer sheets'}, so this is not what they owe you.</span></div>
+<div class="scroll"><table class="t" style="min-width:0"><thead><tr><th>Who</th><th class="r">Purchases</th><th class="r">You paid</th></tr></thead><tbody>${rows.map(o => line(`<span class="row" style="gap:8px">${dot(COL[o.k])}${esc(o.name)}</span>`, o.list)).join('')}${line('Total', rows.flatMap(o => o.list))}</tbody></table></div></section>`;
+}
+function bought(c, cards) {
+  return `<div><h2>Bought on each card, ${c.period}</h2><p class="soft sm" style="margin-top:4px">Everything bought on the card, for you and for others. This is not what you owe.${c.end ? ' What is left to pay is under each card.' : ''}</p></div>
+<div class="cardgrid">${cards.map((x, i) => {
+    const bill = c.end?.acc[x.name];
+    return `<section class="glass stack" style="gap:14px;background:linear-gradient(var(--${TINT[i % 4]}) 0 134px,var(--glass) 134px)"><h2>${esc(x.name)}</h2><div style="margin-bottom:10px"><div class="mid num" style="font-size:28px">${baht(x.total)}</div><span class="soft sm">Bought, ${c.period}</span></div>${segments(x)}
+<div class="stack sm" style="gap:6px">${x.parts.map(p => `<div class="between"><span class="row" style="gap:8px">${dot(COL[p.k])}${esc(p.name)}</span><strong class="num">${baht(p.v)}</strong></div>`).join('')}</div>
+${bill === undefined ? '' : `<div class="between sm" style="border-top:1px solid var(--line);padding-top:12px;margin-top:auto"><span>Left to pay<br><small class="soft">${c.asOf}</small></span><strong class="num">${Math.abs(bill) < 1 ? 'Nothing' : bill < 0 ? baht(-bill) + ' in credit' : baht(bill)}</strong></div>`}</section>`;
+  }).join('')}</div>`;
 }
 
 function insurance(c) {
@@ -340,14 +377,14 @@ function insurance(c) {
     const ul = H.policies.filter(p => /unit link/i.test(p.type) && p.inForce);
     return `<div class="between" style="flex-wrap:wrap"><span class="soft">Money moved in and out of investments</span>${tabs}</div>
 <p class="note">The sheet records what you bought and sold, but not what each investment is worth today. So Apex shows no value, gain or loss.</p>
-<section class="glass stack" style="gap:14px"><h2>Bought and sold, ${c.period}</h2>${rows.length ? `<div class="scroll"><table class="t" style="min-width:520px"><thead><tr><th>Type</th><th class="r">You put in</th><th class="r">You took out</th><th class="r">Net</th></tr></thead><tbody>${rows.map(([n, o]) => line(n, o, 500)).join('')}${line('Total', { put, got }, 700)}</tbody></table></div>` : '<p class="soft">Nothing bought or sold.</p>'}</section>
+<section class="glass stack" style="gap:14px"><h2>Bought and sold, ${c.only && c.full || c.period}</h2>${rows.length ? `<div class="scroll"><table class="t" style="min-width:520px"><thead><tr><th>Type</th><th class="r">You put in</th><th class="r">You took out</th><th class="r">Net</th></tr></thead><tbody>${rows.map(([n, o]) => line(n, o, 500)).join('')}${line('Total', { put, got }, 700)}</tbody></table></div>` : `<p class="soft">${c.only ? 'Investments weren’t recorded in this year’s card files.' : 'Nothing bought or sold.'}</p>`}</section>
 <section class="glass stack" style="gap:14px"><h2>Unit-linked policies in force</h2>${policyTable(ul, c, true)}</section>`;
   }
   const paid = premiumsIn(), prem = sum(paid, p => p.amt), nodate = H.premiums.filter(p => !p.y), loose = paid.filter(p => !p.known);
   const list = H.policies.filter(p => !S.fam || p.who === S.fam), live = list.filter(p => p.inForce), ended = list.filter(p => !p.inForce), force = live.filter(p => p.counted);
   const twice = list.some(p => p.twice);
   return `<div class="between" style="flex-wrap:wrap"><span class="soft">Cover and premiums for the whole family, whoever pays</span>${tabs}</div>
-<section class="glass stack" style="gap:8px"><div class="between" style="flex-wrap:wrap"><div><h2>Premiums paid, ${c.period}</h2><span class="soft sm">From the Payment Log</span></div><span class="mid num">${baht(prem)}</span></div>${premiumChart(200)}</section>
+<section class="glass stack" style="gap:8px"><div class="between" style="flex-wrap:wrap"><div><h2>Premiums paid, ${c.period}</h2><span class="soft sm">From the Payment Log${c.only ? '. Premiums paid by card are also in your spending, so don’t add the two together.' : ''}</span></div><span class="mid num">${baht(prem)}</span></div>${premiumChart(200)}</section>
 <section class="glass stack" style="gap:14px"><div class="between" style="flex-wrap:wrap"><div><h2>Policies in force</h2><span class="soft sm">${force.length} policies, life cover ${baht(sum(force, p => p.cover))}</span></div><div class="wrap">${pill('Everyone', !S.fam, () => set({ fam: '' }))}${H.people.map(n => pill(n, S.fam === n, () => set({ fam: n }))).join('')}</div></div>
 ${policyTable(live, c, false, true)}
 ${twice ? '<p class="soft sm">A policy marked "Listed twice" is in the sheet two times with different details. Both rows are shown, but its cover is added up once.</p>' : ''}
@@ -378,13 +415,13 @@ function reports(c) {
   if (S.rep) {
     const rows = S.rg ? by(c.list.filter(t => t.group === S.rg), 'sub') : by(c.list, 'group'), mx = Math.max(1, ...rows.map(r => r[1]));
     return `${head}<div class="two">
-<section class="glass stack" style="gap:14px"><div class="between" style="flex-wrap:wrap"><h2>Money in and your spending</h2>${flowLegend}</div>${flowChart(280)}</section>
+<section class="glass stack" style="gap:14px"><div class="between" style="flex-wrap:wrap"><h2>${c.only ? 'Your spending over time' : 'Money in and your spending'}</h2>${c.only ? '' : flowLegend}</div>${c.only ? spentChart(280) : flowChart(280)}</section>
 <section class="glass stack" style="gap:4px"><div class="between" style="min-height:44px"><h2>${esc(S.rg || 'Your spending by group')}</h2>${S.rg ? `<button type="button" class="pill" ${on(() => set({ rg: null }))}>Back to all groups</button>` : ''}</div>
 ${rows.map(([n, v]) => `<button type="button" class="barbtn" ${on(() => S.rg ? go('tx', { drill: { g: S.rg, sub: n } }) : set({ rg: n }))}><span class="between sm" style="margin-bottom:6px"><span>${esc(n)}</span><strong class="num">${baht(v)}</strong></span><span class="track" style="display:block"><span class="fill" style="display:block;width:${Math.max(0, v / mx * 100).toFixed(1)}%"></span></span></button>`).join('')}
 <p class="soft sm" style="margin-top:8px">${S.rg ? 'Choose one to see its transactions.' : 'Choose a group to see what is inside.'}</p></section></div>
-<section class="glass stack" style="gap:4px"><h2 style="min-height:36px">Where money came from</h2>${incomeRows(c)}</section>`;
+${c.end ? `<section class="glass stack" style="gap:4px"><h2 style="min-height:36px">Where money came from${c.only ? ', ' + c.full : ''}</h2>${incomeRows(c)}</section>` : ''}`;
   }
-  const all = S.yr === 'all', ys = H.years.map(o => o.y), months = all ? 0 : lastMonth(S.yr) + 1;
+  const all = S.yr === 'all', ys = H.years.map(o => o.y), months = c.months;
   const cell = (list, g, sub) => spent(list.filter(t => (!g || t.group === g) && (!sub || t.sub === sub)));
   const cols = all ? ys.map(y => [String(y), (g, s) => baht(cell(H.tx.filter(t => t.y === y), g, s))])
     : [[c.period, (g, s) => baht(cell(c.list, g, s))], ['A month, on average', (g, s) => baht(cell(c.list, g, s) / months)],
@@ -407,17 +444,19 @@ const problem = () => `<p class="error" role="alert"${S.err ? '' : ' hidden'}>${
 const submit = label => `<button type="submit" class="main" ${busy ? 'disabled' : ''}>${busy ? 'Please wait' : label}</button>`;
 const roleField = role => `<label class="field" for="role">Can do<select id="role" name="role"><option value="admin"${role === 'admin' ? ' selected' : ''}>Admin, can manage people</option><option value="viewer"${role === 'viewer' ? ' selected' : ''}>Viewer, can only look</option></select></label>`;
 
+const relationField = r => `<label class="field" for="relation">In the family<select id="relation" name="relation"><option value="">Not set</option>${['Husband', 'Wife', 'Daughter', 'Son'].map(x => `<option${r === x ? ' selected' : ''}>${x}</option>`).join('')}</select><small>The list always goes husband, wife, daughter, son.</small></label>`;
+
 function people() {
   if (!S.people) return `<p class="soft">Loading people.</p>${problem()}`;
   const e = S.edit;
   const act = (label, fn) => `<button type="button" class="pill" ${busy ? 'disabled' : ''} ${on(fn)}>${label}</button>`;
   return `<div class="between" style="flex-wrap:wrap"><span class="soft">Only the people listed here can open Apex.</span>${e?.is === 'add' ? '' : `<button type="button" class="main" ${on(() => set({ edit: { is: 'add' }, err: '', msg: '' }))}>Add a person</button>`}</div>
 ${S.msg ? `<p class="note" role="status">${esc(S.msg)}</p>` : ''}${e ? '' : problem()}
-${e?.is === 'add' ? `<form class="glass stack" style="gap:18px" data-form="add"><h2>Add a person</h2><div class="form"><label class="field" for="name">Name<input id="name" name="name" maxlength="40" autocomplete="off" required><small>They type this to sign in.</small></label>${passField('pass', 'First password', 'new-password', HINT)}${roleField('admin')}</div>
+${e?.is === 'add' ? `<form class="glass stack" style="gap:18px" data-form="add"><h2>Add a person</h2><div class="form"><label class="field" for="name">Name<input id="name" name="name" maxlength="40" autocomplete="off" required><small>They type this to sign in.</small></label>${passField('pass', 'First password', 'new-password', HINT)}${roleField('admin')}${relationField('')}</div>
 <label class="check"><input type="checkbox" name="must" checked>Ask them to choose their own password the first time</label>${problem()}<div class="wrap">${submit('Add person')}${act('Cancel', () => set({ edit: null, err: '' }))}</div></form>` : ''}
-${S.people.map(p => `<section class="glass stack" style="gap:16px"><div class="person"><div><h2>${esc(p.name)}${p.isMe ? ' (you)' : ''}</h2><span class="soft sm">${p.role === 'admin' ? 'Admin' : 'Viewer'}, ${p.active ? (p.devices ? 'signed in on ' + p.devices + (p.devices === 1 ? ' device' : ' devices') : 'not signed in') : 'turned off'}${p.locked ? ', locked for a few minutes' : ''}${p.mustChange ? ', must choose a password' : ''}${p.lastIn ? '. Last sign-in ' + new Date(p.lastIn).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</span></div>
-<div class="wrap">${act('Edit', () => set({ edit: { is: 'edit', id: p.id }, err: '', msg: '' }))}${p.isMe ? act('Change my password', () => go('mine')) : act('Set new password', () => set({ edit: { is: 'pass', id: p.id }, err: '', msg: '' })) + act(p.active ? 'Turn off' : 'Turn on', () => manage('updatePerson', { ...p, active: !p.active }, p.name + (p.active ? ' can no longer sign in.' : ' can sign in again.')))}${p.devices && !p.isMe ? act('Sign out everywhere', () => manage('signOutPerson', { id: p.id }, p.name + ' was signed out on every device.')) : ''}${p.isMe ? '' : act('Remove', () => set({ edit: { is: 'remove', id: p.id }, err: '', msg: '' }))}</div></div>
-${e?.id === p.id ? { edit: `<form class="stack" style="gap:18px" data-form="edit"><div class="form"><label class="field" for="name">Name<input id="name" name="name" maxlength="40" value="${esc(p.name)}" required></label>${roleField(p.role)}</div>${problem()}<div class="wrap">${submit('Save')}${act('Cancel', () => set({ edit: null, err: '' }))}</div></form>`,
+${S.people.map(p => `<section class="glass stack" style="gap:16px"><div class="person"><div><h2>${esc(p.name)}${p.isMe ? ' (you)' : ''}</h2><span class="soft sm">${p.relation ? p.relation + '. ' : ''}${p.role === 'admin' ? 'Admin' : 'Viewer'}, ${p.active ? (p.devices ? 'signed in on ' + p.devices + (p.devices === 1 ? ' device' : ' devices') : 'not signed in') : 'turned off'}${p.locked ? ', locked for a few minutes' : ''}${p.mustChange ? ', must choose a password' : ''}${p.lastIn ? '. Last sign-in ' + new Date(p.lastIn).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</span></div>
+<div class="wrap">${act('Edit', () => set({ edit: { is: 'edit', id: p.id }, err: '', msg: '' }))}${p.isMe ? act('Change my password', () => openSettings('mine')) : act('Set new password', () => set({ edit: { is: 'pass', id: p.id }, err: '', msg: '' })) + act(p.active ? 'Turn off' : 'Turn on', () => manage('updatePerson', { ...p, active: !p.active }, p.name + (p.active ? ' can no longer sign in.' : ' can sign in again.')))}${p.devices && !p.isMe ? act('Sign out everywhere', () => manage('signOutPerson', { id: p.id }, p.name + ' was signed out on every device.')) : ''}${p.isMe ? '' : act('Remove', () => set({ edit: { is: 'remove', id: p.id }, err: '', msg: '' }))}</div></div>
+${e?.id === p.id ? { edit: `<form class="stack" style="gap:18px" data-form="edit"><div class="form"><label class="field" for="name">Name<input id="name" name="name" maxlength="40" value="${esc(p.name)}" required></label>${roleField(p.role)}${relationField(p.relation)}</div>${problem()}<div class="wrap">${submit('Save')}${act('Cancel', () => set({ edit: null, err: '' }))}</div></form>`,
     pass: `<form class="stack" style="gap:18px" data-form="reset"><div class="form">${passField('pass', 'New password for ' + esc(p.name), 'new-password', HINT)}</div><label class="check"><input type="checkbox" name="must" checked>Ask them to choose their own password the next time</label><p class="soft sm">This also signs them out on every device.</p>${problem()}<div class="wrap">${submit('Set password')}${act('Cancel', () => set({ edit: null, err: '' }))}</div></form>`,
     remove: `<div class="stack" style="gap:14px"><p>Remove ${esc(p.name)}? They lose access at once. No financial records are deleted.</p>${problem()}<div class="wrap"><button type="button" class="main" ${busy ? 'disabled' : ''} ${on(() => manage('removePerson', { id: p.id }, p.name + ' was removed.'))}>Remove ${esc(p.name)}</button>${act('Cancel', () => set({ edit: null, err: '' }))}</div></div>` }[e.is] : ''}</section>`).join('')}`;
 }
@@ -436,6 +475,16 @@ function mark() {
 }
 async function manage(action, fields, msg) {
   if (await work(async () => { S.people = await call(action, fields); })) set({ edit: null, msg });
+}
+/** People and passwords. Only admins get the People part; the server refuses it to anyone else too. */
+function settings() {
+  if (me.role !== 'admin') return `<h2>My password</h2>${mine()}`;
+  return `<div class="wrap" role="group" aria-label="Settings">${pill('People', S.tab === 'people', () => openSettings('people'))}${pill('My password', S.tab === 'mine', () => openSettings('mine'))}</div>
+${S.tab === 'mine' ? mine() : people()}`;
+}
+function openSettings(tab = me.role === 'admin' ? 'people' : 'mine') {
+  go('settings', { tab });
+  if (tab === 'people') loadPeople();
 }
 async function loadPeople() {
   if (await work(async () => { S.people = await call('people'); })) render();
@@ -473,8 +522,8 @@ const FORMS = {
   },
   async firstpass(d) { me = await FORMS.change(d); busy = false; load(); },
   async mine(d) { await FORMS.change(d); busy = false; set({ msg: 'Your password is changed.' }); },
-  async add(d) { S.people = await call('addPerson', { name: d.name, role: d.role, mustChange: !!d.must, ...await newKey(d.pass) }); busy = false; set({ edit: null, msg: d.name + ' was added. Tell them their name and first password in person.' }); },
-  async edit(d) { const p = S.people.find(x => x.id === S.edit.id); S.people = await call('updatePerson', { ...p, name: d.name, role: d.role }); busy = false; set({ edit: null, msg: 'Saved.' }); },
+  async add(d) { S.people = await call('addPerson', { name: d.name, role: d.role, relation: d.relation, mustChange: !!d.must, ...await newKey(d.pass) }); busy = false; set({ edit: null, msg: d.name + ' was added. Tell them their name and first password in person.' }); },
+  async edit(d) { const p = S.people.find(x => x.id === S.edit.id); S.people = await call('updatePerson', { ...p, name: d.name, role: d.role, relation: d.relation }); busy = false; set({ edit: null, msg: 'Saved.' }); },
   async reset(d) { const p = S.people.find(x => x.id === S.edit.id); S.people = await call('resetPassword', { id: p.id, mustChange: !!d.must, ...await newKey(d.pass) }); busy = false; set({ edit: null, msg: p.name + ' has a new password.' }); }
 };
 
@@ -491,8 +540,8 @@ const GATE = {
 };
 
 /* ---------- drawing ---------- */
-const TITLE = { home: 'Home', tx: 'Transactions', acc: 'Accounts and cards', ins: 'Insurance and funds', rep: 'Reports', people: 'People', mine: 'My password' };
-const PAGE = { home, tx: transactions, acc: accounts, ins: insurance, rep: reports, people, mine };
+const TITLE = { home: 'Home', tx: 'Transactions', acc: 'Accounts and cards', ins: 'Insurance and funds', rep: 'Reports', settings: 'Settings' };
+const PAGE = { home, tx: transactions, acc: accounts, ins: insurance, rep: reports, settings };
 
 function render() {
   const f = document.activeElement, keep = f && f.id === 'q' ? [f.selectionStart, f.selectionEnd] : null;
@@ -505,21 +554,37 @@ function render() {
 
 function shell() {
   const all = S.yr === 'all', y = all ? H.years[H.years.length - 1].y : S.yr, last = H.years.find(o => o.y === y).last;
+  const year = H.years.find(o => o.y === y), before = H.years.find(o => o.y === y - 1), full = H.years.filter(o => !o.cardsOnly).map(o => o.y);
+  // Only years recorded the same way, from January and with no missing statements, can be compared.
+  const alike = before && !before.cardsOnly === !year.cardsOnly && !(before.first?.slice(5, 7) > '01') && !before.missing?.length && !year.missing?.length;
   const c = {
+    only: all ? H.years.some(o => o.cardsOnly) : !!year.cardsOnly, full: full.length > 1 ? full[0] + ' to ' + full.at(-1) : String(full[0] || ''),
+    months: lastMonth(y) + 1 - (year.first ? Number(year.first.slice(5, 7)) - 1 : 0),
     list: H.tx.filter(t => all || t.y === S.yr), period: all ? H.years[0].y + ' to ' + y : String(y), end: endOf(y), asOf: 'On ' + day(last),
-    prev: !all && H.years.some(o => o.y === y - 1) ? H.tx.filter(t => t.y === y - 1) : null
+    prev: !all && alike ? H.tx.filter(t => t.y === y - 1) : null
   };
-  const nav = (k, label) => `<button type="button" class="nav" aria-label="${label}" title="${shut ? label : ''}" aria-current="${S.page === k ? 'page' : 'false'}" ${on(() => { go(k, { ins: true, rep: true }); if (k === 'people') loadPeople(); })}>${icon(ICON[k])}<span class="txt">${label}</span></button>`;
-  const fold = shut ? 'Open the menu' : 'Collapse the menu', money = !['people', 'mine'].includes(S.page);
+  const nav = (k, label) => `<button type="button" class="nav" aria-label="${label}" title="${shut ? label : ''}" aria-current="${S.page === k ? 'page' : 'false'}" ${on(() => k === 'settings' ? openSettings() : go(k, { ins: true, rep: true }))}>${icon(ICON[k])}<span class="txt">${label}</span></button>`;
+  const fold = shut ? 'Open the menu' : 'Collapse the menu', money = S.page !== 'settings';
   return `<div class="shell"><aside class="side" id="menu">
 <div class="brand">${logo}<span class="txt"><b>Apex</b><small>Financial Hub</small></span><button type="button" class="fold" aria-controls="menu" aria-expanded="${!shut}" aria-label="${fold}" title="${fold}" ${on(() => { shut = !shut; store.set('shut', shut ? '1' : '0'); render(); })}>${icon(ICON.menu)}</button></div>
-<nav aria-label="Main" class="stack" style="gap:4px">${nav('home', 'Home')}${nav('tx', 'Transactions')}${nav('acc', 'Accounts and cards')}${nav('ins', 'Insurance and funds')}${nav('rep', 'Reports')}${me.role === 'admin' ? nav('people', 'People') : ''}${nav('mine', 'My password')}
+<nav aria-label="Main" class="stack" style="gap:4px">${nav('home', 'Home')}${nav('tx', 'Transactions')}${nav('acc', 'Accounts and cards')}${nav('ins', 'Insurance and funds')}${nav('rep', 'Reports')}${nav('settings', 'Settings')}
 <button type="button" class="nav" aria-label="Sign out" title="${shut ? 'Sign out' : ''}" ${on(signOut)}>${icon(ICON.out)}<span class="txt">Sign out</span></button></nav>
 <div class="foot txt stack sm soft" style="margin-top:auto;gap:6px;padding:0 8px"><span>Signed in as ${esc(me.name)}</span>${APEX.note ? `<span>${esc(APEX.note)}</span>` : ''}<a href="https://www.streamlinehq.com" target="_blank" rel="noreferrer" style="font-size:13px">Icons by Streamline</a></div></aside>
 <main class="body stack" style="gap:20px"><header class="between" style="flex-wrap:wrap"><h1 tabindex="-1">${TITLE[S.page]}</h1><button type="button" class="pill" ${on(() => { dark = !dark; store.set('dark', dark ? '1' : '0'); render(); })}>${dark ? 'Light' : 'Dark'}</button></header>
 ${money ? `<div class="years" role="group" aria-label="Year">${H.years.length > 1 ? pill('All years', all, () => pickYear('all')) : ''}${H.years.slice().reverse().map(o => pill(String(o.y), S.yr === o.y, () => pickYear(o.y))).join('')}</div>` : ''}
 ${money && H.mismatch.length ? `<p class="note">Check the sheet: ${H.mismatch.length === 1 ? 'one account balance differs' : H.mismatch.length + ' account balances differ'} from what the transactions add up to (${esc(H.mismatch.map(m => m.account).join(', '))}).</p>` : ''}
+${money && c.only ? recorded(all, year, c) : ''}
 ${PAGE[S.page](c)}</main></div>`;
+}
+/** Says what the older years leave out, so an empty space isn't read as zero. */
+function recorded(all, year, c) {
+  const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : String(a[0]);
+  if (all) {
+    const old = H.years.filter(o => o.cardsOnly), holes = old.filter(o => o.missing.length).map(o => o.y);
+    return `<p class="note">${old[0].y}${old.length > 1 ? ' to ' + old.at(-1).y + ' have' : ' has'} card purchases only. ${c.full} also has bank spending, so its spending looks higher next to them.${holes.length ? ` Some months in ${list(holes)} may be incomplete.` : ''}</p>`;
+  }
+  const from = Number(year.first.slice(5, 7)) - 1;
+  return `<p class="note">${year.y} has card purchases only${from ? ', starting in ' + MONTH[from] : ''}. Money in, bank balances, refunds, card payments and paybacks weren’t recorded, so Apex leaves them out.${year.missing.map(o => ` The ${esc(o.card.replace('CRD - ', ''))} ${o.months.length > 1 ? 'statements' : 'statement'} that closed in ${list(o.months.map(m => MONTH[m - 1]))} ${o.months.length > 1 ? 'look' : 'looks'} missing, so ${o.months.length > 1 ? 'those months' : 'that month'} may be incomplete (*).`).join('')}</p>`;
 }
 async function signOut() { try { await call('logout'); } catch (e) { if (e.handled) return; } leave('You are signed out.'); }
 
